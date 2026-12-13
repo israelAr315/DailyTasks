@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DailyTasks</string>
+    <string name="widget_name">DailyTasks - משימות יומיות</string>
+    <string name="widget_description">תצוגת משימות יומיות וכלליות ישירות על מסך הבית</string>
+</resources>
