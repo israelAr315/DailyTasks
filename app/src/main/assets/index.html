@@ -15,13 +15,12 @@
       --blue-bg: rgba(144, 184, 248, 0.13);
       --blue-border: rgba(144, 184, 248, 0.34);
       --blue-text: #b8d4f5;
-      --mint-bg: rgba(123, 224, 181, 0.12);
-      --mint-border: rgba(123, 224, 181, 0.32);
-      --mint-text: #9ee5c7;
+      --mint-bg: rgba(123, 224, 181, 0.13);
+      --mint-border: rgba(123, 224, 181, 0.34);
+      --mint-text: #8ee6c0;
       --peach-bg: rgba(253, 186, 116, 0.15);
-      --peach-border: rgba(253, 186, 116, 0.36);
-      --peach-text: #fbd0a5;
-      --danger: #f87171;
+      --peach-border: rgba(253, 186, 116, 0.38);
+      --peach-text: #fdba74;
     }
 
     * {
@@ -502,10 +501,32 @@
       color: rgba(143, 153, 170, 0.65);
     }
 
+    .footer .ver-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
     .footer .ver {
       font-size: 9.5px;
       color: rgba(143, 153, 170, 0.45);
-      margin-top: 2px;
+    }
+
+    .backup-link-btn {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .backup-link-btn:active {
+      background: var(--surface-hover);
+      color: var(--text-main);
     }
 
     /* כפתור תיקייה צף */
@@ -658,7 +679,7 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
 
-    /* מודלים (עריכה / העברה / תצוגת ווידג'ט) */
+    /* מודלים (עריכה / העברה / גיבוי / תצוגת ווידג'ט) */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -714,6 +735,17 @@
       cursor: pointer;
     }
 
+    .btn-mint {
+      background: var(--mint-bg);
+      border: 1px solid var(--mint-border);
+      color: var(--mint-text);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .move-days-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -746,6 +778,40 @@
     .move-target-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
+    }
+
+    /* כפתורי גיבוי ושחזור מקובץ */
+    .backup-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .backup-action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .backup-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .backup-status {
+      font-size: 11.5px;
+      color: var(--mint-text);
+      min-height: 18px;
+      margin-top: 8px;
+      text-align: center;
     }
 
     /* תצוגת סימולציית ווידג'ט (בדפדפן בלבד) */
@@ -785,14 +851,14 @@
       transition: height 0.2s ease;
     }
 
-    .widget-sim-frame.size-2x3 {
+    .widget-sim-frame.size-2x2 {
       width: 175px;
-      height: 240px;
+      height: 175px;
     }
 
-    .widget-sim-frame.size-2x4 {
+    .widget-sim-frame.size-2x3 {
       width: 175px;
-      height: 315px;
+      height: 245px;
     }
 
     .widget-sim-head {
@@ -915,7 +981,10 @@
     <!-- פוטר -->
     <footer class="footer">
       <p>Designed &amp; developed by Israel Arbov</p>
-      <p class="ver">v1.1</p>
+      <div class="ver-row">
+        <span class="ver">v1.2</span>
+        <button id="backupBtn" type="button" class="backup-link-btn">גיבוי / שחזור</button>
+      </div>
     </footer>
   </div>
 
@@ -984,6 +1053,43 @@
     </div>
   </div>
 
+  <!-- מודל גיבוי ושחזור מקובץ מוכן (.json) -->
+  <div id="backupModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="popover-header">
+        <h2 class="modal-title" style="margin:0;">גיבוי ושחזור מקובץ</h2>
+        <button id="closeBackupModalBtn" type="button" class="icon-btn" aria-label="סגור">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p style="margin:0 0 6px;font-size:11.5px;color:var(--text-muted);line-height:1.5;">
+        שמור את כל המשימות והרשימות לקובץ גיבוי מוכן במכשיר (או ב-Drive), ושחזר אותו בלחיצה בכל עת.
+      </p>
+
+      <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+
+      <div class="backup-actions-stack">
+        <button id="exportFileBtn" type="button" class="backup-action-btn btn-primary">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>ייצוא קובץ גיבוי (.json)</span>
+        </button>
+
+        <button id="importFileBtn" type="button" class="backup-action-btn btn-mint">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>טעינת קובץ גיבוי ושחזור</span>
+        </button>
+      </div>
+
+      <div id="backupStatus" class="backup-status"></div>
+    </div>
+  </div>
+
   <!-- מודל תצוגה מקדימה של הווידג'ט (לדפדפן בלבד) -->
   <div id="widgetPreviewModal" class="modal-overlay hidden">
     <div class="modal-box">
@@ -996,10 +1102,10 @@
         </button>
       </div>
       <div class="widget-size-tabs">
-        <button id="tab2x3" type="button" class="widget-size-tab active">אורך 2×3</button>
-        <button id="tab2x4" type="button" class="widget-size-tab">אורך 2×4</button>
+        <button id="tab2x2" type="button" class="widget-size-tab active">אורך 2×2</button>
+        <button id="tab2x3" type="button" class="widget-size-tab">אורך 2×3</button>
       </div>
-      <div id="widgetSimFrame" class="widget-sim-frame size-2x3">
+      <div id="widgetSimFrame" class="widget-sim-frame size-2x2">
         <div class="widget-sim-head">
           <div class="widget-sim-brand">
             <svg width="18" height="18" viewBox="0 0 64 64" fill="none">
@@ -1020,75 +1126,66 @@
 
   <script>
     // =========================================================
-    // קבועים ומצב מערכת (תואם 100% למבנה ה-Android Widget v1.0 & v1.1)
+    // קבועים ומצב האפליקציה
     // =========================================================
-    const STORAGE_KEY = 'dailytasks_ia_state_v1';
     const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'מוצ"ש'];
-    const DEFAULT_PRESETS = ['לקנות', 'כללי', 'הערות'];
+    const PRESET_CATEGORIES = ['לקנות', 'כללי', 'הערות'];
+    const STORAGE_KEY = 'dailytasks_ia_state_v1';
 
     let state = {
       lastDate: getTodayDateKey(),
-      days: {},         // { "0": [{ id, text, carriedOver }], ... }
-      collapsedDays: {}, // { "0": true }
-      categories: []    // [{ id, title, active, collapsed, tasks: [{ id, text }] }]
+      days: {},
+      collapsedDays: {},
+      categories: []
     };
 
-    // מצב ממשק זמני (לא נשמר)
-    let freshEmptyDay = null;   // dayIdx שנוצר ריק וייעלם אם לא הוקלד כלום
-    let freshEmptyCatId = null; // catId שנוצר ריק וייעלם אם לא הוקלד כלום
-    let focusedTarget = null;   // { type: 'day'|'category', id: string|number }
+    // מצב ממשק זמני (לא נשמר באחסון)
+    let focusedTarget = null; // { type: 'day', id: 0..6 } | { type: 'category', id: '...' }
     let categoriesPopoverOpen = false;
-    let lastDeleted = null;
+    let undoSnapshot = null;
     let undoTimer = null;
     let exitToastTimer = null;
     let lastBackPressTime = 0;
-    let editingContext = null;
-    let movingContext = null;
+    let editingContext = null; // { type, id, taskIdx }
+    let movingContext = null;  // { type, id, taskIdx }
 
-    // =========================================================
-    // פונקציות עזר לתאריכים
-    // =========================================================
     function uid() {
       return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     }
 
     function getTodayDateKey() {
       const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function getTodayIndex() {
-      return new Date().getDay(); // 0 = ראשון .. 6 = מוצ"ש
-    }
-
-    function parseDateKey(key) {
-      const parts = String(key || '').split('-').map(Number);
-      if (parts.length !== 3 || parts.some(isNaN)) return null;
-      return new Date(parts[0], parts[1] - 1, parts[2]);
+      return new Date().getDay(); // 0 = ראשון ... 6 = שבת/מוצ"ש
     }
 
     function getChronologicalDays() {
       const today = getTodayIndex();
-      const arr = [];
-      for (let i = 0; i < 7; i++) arr.push((today + i) % 7);
-      return arr;
+      const order = [];
+      for (let i = 0; i < 7; i++) {
+        order.push((today + i) % 7);
+      }
+      return order;
     }
 
     // =========================================================
-    // טעינה, שמירה וסנכרון ל-Android Widget
+    // טעינה, שמירה ומעבר חצות מדויק (רק ימים שעברו!)
     // =========================================================
-    function ensurePresetCategories() {
-      DEFAULT_PRESETS.forEach((name, idx) => {
-        if (!state.categories.some((c) => c.title === name)) {
-          state.categories.push({
-            id: 'preset_' + idx,
-            title: name,
-            active: false,
-            collapsed: false,
-            tasks: []
-          });
-        }
-      });
+    function normalizeCategories(rawCats) {
+      const list = Array.isArray(rawCats) ? rawCats : [];
+      return list.map((c) => ({
+        id: c.id || 'cat_' + uid(),
+        title: c.title || c.name || 'כללי',
+        active: typeof c.active === 'boolean' ? c.active : (Array.isArray(c.tasks) && c.tasks.length > 0),
+        collapsed: !!c.collapsed,
+        tasks: Array.isArray(c.tasks) ? c.tasks : []
+      }));
     }
 
     function loadState() {
@@ -1096,70 +1193,51 @@
       if (window.AndroidBridge && typeof window.AndroidBridge.getInitialState === 'function') {
         try {
           raw = window.AndroidBridge.getInitialState();
-        } catch (err) {
-          console.error('AndroidBridge read error:', err);
-        }
+        } catch (e) {}
       }
       if (!raw) {
         try {
           raw = localStorage.getItem(STORAGE_KEY);
-        } catch (err) {
-          console.error('localStorage read error:', err);
-        }
+        } catch (e) {}
       }
-
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
-          state.lastDate = parsed.lastDate || getTodayDateKey();
-          state.days = parsed.days && typeof parsed.days === 'object' ? parsed.days : {};
-          state.collapsedDays = parsed.collapsedDays && typeof parsed.collapsedDays === 'object' ? parsed.collapsedDays : {};
-          const rawCats = Array.isArray(parsed.categories) ? parsed.categories : [];
-          state.categories = rawCats.map((c) => ({
-            id: c.id || ('cat_' + uid()),
-            title: c.title || c.name || 'רשימה כללית',
-            active: c.active !== undefined ? Boolean(c.active) : true,
-            collapsed: Boolean(c.collapsed),
-            tasks: Array.isArray(c.tasks) ? c.tasks : []
-          }));
-        } catch (err) {
-          console.error('State parse error:', err);
-          state = { lastDate: getTodayDateKey(), days: {}, collapsedDays: {}, categories: [] };
-        }
+          state = {
+            lastDate: parsed.lastDate || getTodayDateKey(),
+            days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+            collapsedDays: parsed.collapsedDays && typeof parsed.collapsedDays === 'object' ? parsed.collapsedDays : {},
+            categories: normalizeCategories(parsed.categories)
+          };
+        } catch (e) {}
       }
-
-      ensurePresetCategories();
       applyMidnightRollover();
     }
 
-    /** העברת משימות שלא בוצעו רק מימים שאכן עברו אל היום הנוכחי */
     function applyMidnightRollover() {
       const todayKey = getTodayDateKey();
-      if (state.lastDate === todayKey) return;
-
       const todayIdx = getTodayIndex();
-      const prevDate = parseDateKey(state.lastDate);
-      const nowDate = parseDateKey(todayKey);
+      if (!state.lastDate || state.lastDate === todayKey) return;
 
-      let elapsedDays = 7;
-      if (prevDate && nowDate) {
-        elapsedDays = Math.round((nowDate - prevDate) / 86400000);
-      }
+      const prevParts = state.lastDate.split('-').map(Number);
+      const nowParts = todayKey.split('-').map(Number);
+      const prevDate = new Date(prevParts[0], prevParts[1] - 1, prevParts[2]);
+      const nowDate = new Date(nowParts[0], nowParts[1] - 1, nowParts[2]);
+      const elapsed = Math.round((nowDate - prevDate) / 86400000);
 
-      if (elapsedDays > 0) {
-        const steps = Math.min(elapsedDays, 7);
-        const startDow = prevDate ? prevDate.getDay() : (todayIdx + 6) % 7;
+      if (elapsed > 0) {
+        const startDow = prevDate.getDay();
+        const steps = Math.min(elapsed, 7);
         const carried = [];
 
         for (let i = 0; i < steps; i++) {
           const d = (startDow + i) % 7;
-          if (d === todayIdx && elapsedDays < 7) continue;
+          if (d === todayIdx && elapsed < 7) continue;
           const arr = state.days[d];
           if (Array.isArray(arr) && arr.length > 0) {
             arr.forEach((t) => carried.push({ ...t, carriedOver: true }));
           }
           delete state.days[d];
-          delete state.collapsedDays[d];
         }
 
         if (carried.length > 0) {
@@ -1173,308 +1251,601 @@
     }
 
     function saveState() {
-      const payload = JSON.stringify(state);
+      const serialized = JSON.stringify(state);
       try {
-        localStorage.setItem(STORAGE_KEY, payload);
-      } catch (err) {
-        console.error('localStorage write error:', err);
-      }
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (e) {}
       if (window.AndroidBridge && typeof window.AndroidBridge.syncTasks === 'function') {
         try {
-          window.AndroidBridge.syncTasks(payload);
-        } catch (err) {
-          console.error('AndroidBridge sync error:', err);
-        }
+          window.AndroidBridge.syncTasks(serialized);
+        } catch (e) {}
       }
     }
 
     // =========================================================
-    // ניקוי ימים וקטגוריות ריקות שנוספו בלי שנכתב בהן כלום
+    // ביטול מחיקה (Undo)
     // =========================================================
-    function cleanupFreshEmpty(exceptType = null, exceptId = null) {
-      let changed = false;
-
-      if (freshEmptyDay !== null && !(exceptType === 'day' && exceptId === freshEmptyDay)) {
-        const tasks = state.days[freshEmptyDay];
-        if (!Array.isArray(tasks) || tasks.length === 0) {
-          delete state.days[freshEmptyDay];
-          delete state.collapsedDays[freshEmptyDay];
-          changed = true;
-        }
-        freshEmptyDay = null;
-      }
-
-      if (freshEmptyCatId !== null && !(exceptType === 'category' && exceptId === freshEmptyCatId)) {
-        const idx = state.categories.findIndex((c) => c.id === freshEmptyCatId);
-        if (idx !== -1 && state.categories[idx].tasks.length === 0) {
-          const cat = state.categories[idx];
-          if (DEFAULT_PRESETS.includes(cat.title)) {
-            cat.active = false;
-          } else {
-            state.categories.splice(idx, 1);
-          }
-          changed = true;
-        }
-        freshEmptyCatId = null;
-      }
-
-      if (changed) saveState();
-      return changed;
-    }
-
-    function focusInputFor(type, id) {
-      cleanupFreshEmpty(type, id);
-
-      if (type === 'day') {
-        if (!Array.isArray(state.days[id])) {
-          state.days[id] = [];
-          freshEmptyDay = id;
-        }
-        state.collapsedDays[id] = false;
-      } else {
-        const cat = state.categories.find((c) => c.id === id);
-        if (!cat) return;
-        if (!cat.active && cat.tasks.length === 0) {
-          freshEmptyCatId = id;
-        }
-        cat.active = true;
-        cat.collapsed = false;
-      }
-
-      focusedTarget = { type, id };
-      saveState();
-      renderAll();
-
-      requestAnimationFrame(() => {
-        const sel = type === 'day' ? `[data-input-day="${id}"]` : `[data-input-cat="${id}"]`;
-        const inputEl = document.querySelector(sel);
-        if (inputEl) {
-          inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          inputEl.focus();
-        }
-      });
-    }
-
-    // =========================================================
-    // הוספת משימות בלי לאבד פוקוס מקלדת
-    // =========================================================
-    function addTaskToDayInPlace(dayIdx, rawText) {
-      const text = rawText.trim();
-      if (!text) return;
-      if (!Array.isArray(state.days[dayIdx])) state.days[dayIdx] = [];
-
-      const newTask = { id: uid(), text, carriedOver: false };
-      state.days[dayIdx].push(newTask);
-      if (freshEmptyDay === dayIdx) freshEmptyDay = null;
-      saveState();
-
-      const chipsWrap = document.querySelector(`[data-chips-day="${dayIdx}"]`);
-      if (chipsWrap) {
-        chipsWrap.classList.remove('hidden');
-        chipsWrap.classList.add('has-input-below');
-        chipsWrap.appendChild(createChipElement('day', dayIdx, newTask));
-        renderHeader();
-      } else {
-        renderAll();
-      }
-    }
-
-    function addTaskToCategoryInPlace(catId, rawText) {
-      const text = rawText.trim();
-      if (!text) return;
-      const cat = state.categories.find((c) => c.id === catId);
-      if (!cat) return;
-
-      const newTask = { id: uid(), text };
-      cat.tasks.push(newTask);
-      if (freshEmptyCatId === catId) freshEmptyCatId = null;
-      saveState();
-
-      const chipsWrap = document.querySelector(`[data-chips-cat="${catId}"]`);
-      if (chipsWrap) {
-        chipsWrap.classList.remove('hidden');
-        chipsWrap.classList.add('has-input-below');
-        chipsWrap.appendChild(createChipElement('category', catId, newTask));
-      } else {
-        renderCategories();
-      }
-    }
-
-    function bindCommaInput(inputEl, type, id, onAdd) {
-      inputEl.addEventListener('input', () => {
-        const val = inputEl.value;
-        if (val.includes(',')) {
-          const parts = val.split(',');
-          const remainder = parts.pop();
-          inputEl.value = remainder.trimStart();
-          parts.forEach((p) => {
-            const clean = p.trim();
-            if (clean) onAdd(clean);
-          });
-        }
-      });
-
-      inputEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          const clean = inputEl.value.trim();
-          if (clean) {
-            inputEl.value = '';
-            onAdd(clean);
-          } else {
-            inputEl.blur();
-          }
-        }
-      });
-
-      inputEl.addEventListener('blur', () => {
-        const clean = inputEl.value.trim();
-        if (clean) {
-          inputEl.value = '';
-          onAdd(clean);
-        }
-        inputEl.classList.add('hidden');
-        setTimeout(() => {
-          if (focusedTarget && focusedTarget.type === type && focusedTarget.id === id) {
-            focusedTarget = null;
-          }
-          const removed = cleanupFreshEmpty(
-            focusedTarget ? focusedTarget.type : null,
-            focusedTarget ? focusedTarget.id : null
-          );
-          if (removed) {
-            renderAll();
-          } else {
-            const sel = type === 'day' ? `[data-chips-day="${id}"]` : `[data-chips-cat="${id}"]`;
-            const chips = document.querySelector(sel);
-            if (chips) chips.classList.remove('has-input-below');
-          }
-        }, 120);
-      });
-    }
-
-    // =========================================================
-    // מחיקה, ביטול (Undo), עריכה והעברה
-    // =========================================================
-    function showUndoToast(message) {
+    function pushUndo(label) {
+      undoSnapshot = JSON.stringify(state);
       const toast = document.getElementById('undoToast');
-      document.getElementById('undoToastText').textContent = message;
+      document.getElementById('undoToastText').textContent = label;
       toast.classList.remove('hidden');
       clearTimeout(undoTimer);
-      undoTimer = setTimeout(hideUndoToast, 3500);
-    }
-
-    function hideUndoToast() {
-      document.getElementById('undoToast').classList.add('hidden');
-      lastDeleted = null;
-      clearTimeout(undoTimer);
-    }
-
-    function deleteDay(dayIdx) {
-      const tasks = Array.isArray(state.days[dayIdx]) ? state.days[dayIdx] : [];
-      lastDeleted = {
-        type: 'day_card',
-        dayIdx,
-        tasks: JSON.parse(JSON.stringify(tasks)),
-        collapsed: Boolean(state.collapsedDays[dayIdx])
-      };
-      delete state.days[dayIdx];
-      delete state.collapsedDays[dayIdx];
-      if (focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === dayIdx) focusedTarget = null;
-      if (freshEmptyDay === dayIdx) freshEmptyDay = null;
-      saveState();
-      renderAll();
-      const label = DAY_NAMES[dayIdx] === 'מוצ"ש' ? 'מוצ"ש נמחק' : `יום ${DAY_NAMES[dayIdx]} נמחק`;
-      showUndoToast(label);
-    }
-
-    function deleteCategory(catId) {
-      const idx = state.categories.findIndex((c) => c.id === catId);
-      if (idx === -1) return;
-      const cat = state.categories[idx];
-      const isPreset = DEFAULT_PRESETS.includes(cat.title);
-      lastDeleted = {
-        type: 'category_card',
-        isPreset,
-        index: idx,
-        snapshot: JSON.parse(JSON.stringify(cat))
-      };
-
-      if (focusedTarget && focusedTarget.type === 'category' && focusedTarget.id === catId) focusedTarget = null;
-      if (freshEmptyCatId === catId) freshEmptyCatId = null;
-
-      if (isPreset) {
-        cat.active = false;
-        cat.tasks = [];
-      } else {
-        state.categories.splice(idx, 1);
-      }
-      saveState();
-      renderAll();
-      showUndoToast(`הקבוצה "${cat.title}" נמחקה`);
-    }
-
-    function deleteTask(type, containerId, taskId) {
-      const arr = type === 'day'
-        ? state.days[containerId]
-        : (state.categories.find((c) => c.id === containerId) || {}).tasks;
-      if (!Array.isArray(arr)) return;
-      const idx = arr.findIndex((t) => t.id === taskId);
-      if (idx === -1) return;
-
-      const [removed] = arr.splice(idx, 1);
-      lastDeleted = { type: 'task', containerType: type, containerId, index: idx, task: removed };
-      if (type === 'day' && arr.length === 0 && !(focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === containerId)) {
-        delete state.days[containerId];
-      }
-      saveState();
-      renderAll();
-      showUndoToast(`"${removed.text}" נמחקה`);
+      undoTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        undoSnapshot = null;
+      }, 3000);
     }
 
     function undoLastDelete() {
-      if (!lastDeleted) return;
-      if (lastDeleted.type === 'day_card') {
-        state.days[lastDeleted.dayIdx] = lastDeleted.tasks;
-        state.collapsedDays[lastDeleted.dayIdx] = lastDeleted.collapsed;
-      } else if (lastDeleted.type === 'category_card') {
-        if (lastDeleted.isPreset) {
-          const existing = state.categories.find((c) => c.id === lastDeleted.snapshot.id);
-          if (existing) {
-            existing.active = true;
-            existing.collapsed = lastDeleted.snapshot.collapsed;
-            existing.tasks = lastDeleted.snapshot.tasks;
-          }
-        } else {
-          state.categories.splice(Math.min(lastDeleted.index, state.categories.length), 0, lastDeleted.snapshot);
-        }
-      } else if (lastDeleted.type === 'task') {
-        if (lastDeleted.containerType === 'day') {
-          if (!Array.isArray(state.days[lastDeleted.containerId])) state.days[lastDeleted.containerId] = [];
-          state.days[lastDeleted.containerId].splice(Math.min(lastDeleted.index, state.days[lastDeleted.containerId].length), 0, lastDeleted.task);
-        } else {
-          const cat = state.categories.find((c) => c.id === lastDeleted.containerId);
-          if (cat) {
-            cat.active = true;
-            cat.tasks.splice(Math.min(lastDeleted.index, cat.tasks.length), 0, lastDeleted.task);
-          }
-        }
-      }
+      if (!undoSnapshot) return;
+      try {
+        state = JSON.parse(undoSnapshot);
+      } catch (e) {}
+      undoSnapshot = null;
+      document.getElementById('undoToast').classList.add('hidden');
       saveState();
-      hideUndoToast();
       renderAll();
     }
 
-    // עריכת משימה בלחיצה ארוכה
-    function openEditModal(type, containerId, task) {
-      editingContext = { type, containerId, taskId: task.id };
+    // =========================================================
+    // מיקוד קלט מהיר (ללא איבוד מקלדת)
+    // =========================================================
+    function focusInputFor(type, id) {
+      if (type === 'day') {
+        if (!Array.isArray(state.days[id])) state.days[id] = [];
+        state.collapsedDays[id] = false;
+      } else {
+        const cat = state.categories.find((c) => c.id === id);
+        if (cat) {
+          cat.active = true;
+          cat.collapsed = false;
+        }
+      }
+      focusedTarget = { type, id };
+      saveState();
+      renderAll();
+      setTimeout(() => {
+        const input = document.querySelector(`[data-quick-input="${type}:${id}"]`);
+        if (input) {
+          input.focus();
+          input.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      }, 25);
+    }
+
+    // =========================================================
+    // רינדור כל המסך
+    // =========================================================
+    function renderAll() {
+      const todayIdx = getTodayIndex();
+      document.getElementById('todayLabel').textContent = `היום: ${DAY_NAMES[todayIdx]}`;
+
+      renderDaySelectorBar(todayIdx);
+      const activeDaysCount = renderDayCards(todayIdx);
+      const activeCatsCount = renderCategoryCards();
+
+      const divider = document.getElementById('categoriesDivider');
+      divider.classList.toggle('hidden', !(activeDaysCount > 0 && activeCatsCount > 0));
+
+      const empty = document.getElementById('emptyState');
+      empty.classList.toggle('hidden', activeDaysCount > 0 || activeCatsCount > 0);
+
+      if (categoriesPopoverOpen) {
+        renderCategoryPopoverBar();
+      }
+    }
+
+    function renderDaySelectorBar(todayIdx) {
+      const bar = document.getElementById('daySelectorBar');
+      bar.innerHTML = '';
+      getChronologicalDays().forEach((d) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-btn';
+        if (d === todayIdx) btn.classList.add('is-today');
+        if (Array.isArray(state.days[d]) && state.days[d].length > 0) btn.classList.add('is-active');
+        btn.textContent = DAY_NAMES[d];
+        btn.addEventListener('click', () => focusInputFor('day', d));
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderDayCards(todayIdx) {
+      const container = document.getElementById('daysContainer');
+      container.innerHTML = '';
+      let count = 0;
+
+      getChronologicalDays().forEach((d) => {
+        const tasks = Array.isArray(state.days[d]) ? state.days[d] : [];
+        const isFocused = focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === d;
+        if (tasks.length === 0 && !isFocused) return;
+        count++;
+        container.appendChild(buildDayCard(d, tasks, d === todayIdx, isFocused));
+      });
+      return count;
+    }
+
+    function buildDayCard(dayIdx, tasks, isToday, isFocused) {
+      const collapsed = !!state.collapsedDays[dayIdx] && !isFocused;
+      const card = document.createElement('section');
+      card.className = 'card' + (isToday ? ' is-today-card' : '');
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'card-title-group';
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = DAY_NAMES[dayIdx] === 'מוצ"ש' ? 'מוצ"ש' : `יום ${DAY_NAMES[dayIdx]}`;
+      titleGroup.appendChild(title);
+
+      if (isToday) {
+        const tag = document.createElement('span');
+        tag.className = 'today-tag';
+        tag.textContent = 'היום';
+        titleGroup.appendChild(tag);
+      }
+
+      const controls = document.createElement('div');
+      controls.className = 'card-controls';
+
+      const badge = document.createElement('span');
+      badge.className = 'count-badge';
+      badge.textContent = String(tasks.length);
+      controls.appendChild(badge);
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'icon-btn';
+      addBtn.title = 'הוסף משימה';
+      addBtn.innerHTML = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>';
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusInputFor('day', dayIdx);
+      });
+      controls.appendChild(addBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'icon-btn del-btn';
+      delBtn.title = 'מחק יום';
+      delBtn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pushUndo(`הרשימה של ${DAY_NAMES[dayIdx]} נמחקה`);
+        delete state.days[dayIdx];
+        if (focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === dayIdx) {
+          focusedTarget = null;
+        }
+        saveState();
+        renderAll();
+      });
+      controls.appendChild(delBtn);
+
+      const chev = document.createElement('span');
+      chev.className = 'chevron' + (collapsed ? ' collapsed' : '');
+      chev.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>';
+      controls.appendChild(chev);
+
+      header.appendChild(titleGroup);
+      header.appendChild(controls);
+      header.addEventListener('click', () => {
+        state.collapsedDays[dayIdx] = !collapsed;
+        saveState();
+        renderAll();
+      });
+      card.appendChild(header);
+
+      if (!collapsed) {
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.addEventListener('click', (e) => {
+          if (e.target === body || e.target.classList.contains('chips-wrap')) {
+            if (!isFocused) focusInputFor('day', dayIdx);
+          }
+        });
+
+        const chipsWrap = document.createElement('div');
+        chipsWrap.className = 'chips-wrap' + (isFocused ? ' has-input-below' : '');
+        const populateChips = () => {
+          chipsWrap.innerHTML = '';
+          const currentTasks = Array.isArray(state.days[dayIdx]) ? state.days[dayIdx] : [];
+          badge.textContent = String(currentTasks.length);
+          currentTasks.forEach((task, idx) => {
+            chipsWrap.appendChild(buildTaskChip(task, 'day', dayIdx, idx));
+          });
+        };
+        populateChips();
+        body.appendChild(chipsWrap);
+
+        if (isFocused) {
+          body.appendChild(buildQuickInput('day', dayIdx, populateChips));
+        }
+
+        card.appendChild(body);
+      }
+
+      return card;
+    }
+
+    function renderCategoryCards() {
+      const container = document.getElementById('categoriesContainer');
+      container.innerHTML = '';
+      let count = 0;
+
+      state.categories.forEach((cat) => {
+        const isFocused = focusedTarget && focusedTarget.type === 'category' && focusedTarget.id === cat.id;
+        if (!cat.active && !isFocused) return;
+        count++;
+        container.appendChild(buildCategoryCard(cat, isFocused));
+      });
+      return count;
+    }
+
+    function buildCategoryCard(cat, isFocused) {
+      const collapsed = !!cat.collapsed && !isFocused;
+      const card = document.createElement('section');
+      card.className = 'card is-category-card';
+      card.dataset.catId = cat.id;
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+
+      const titleGroup = document.createElement('div');
+      titleGroup.className = 'card-title-group';
+
+      const dragHandle = document.createElement('span');
+      dragHandle.className = 'drag-handle';
+      dragHandle.title = 'גרור לשינוי סדר';
+      dragHandle.innerHTML = '<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+      attachCategoryDrag(dragHandle, card, cat.id);
+      titleGroup.appendChild(dragHandle);
+
+      const dot = document.createElement('span');
+      dot.className = 'cat-dot';
+      titleGroup.appendChild(dot);
+
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = cat.title;
+      titleGroup.appendChild(title);
+
+      const controls = document.createElement('div');
+      controls.className = 'card-controls';
+
+      const badge = document.createElement('span');
+      badge.className = 'count-badge';
+      badge.textContent = String(cat.tasks.length);
+      controls.appendChild(badge);
+
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'icon-btn';
+      addBtn.title = 'הוסף פריט';
+      addBtn.innerHTML = '<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>';
+      addBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        focusInputFor('category', cat.id);
+      });
+      controls.appendChild(addBtn);
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'icon-btn del-btn';
+      delBtn.title = 'מחק רשימה';
+      delBtn.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/></svg>';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pushUndo(`הרשימה "${cat.title}" נמחקה`);
+        cat.tasks = [];
+        cat.active = false;
+        if (!PRESET_CATEGORIES.includes(cat.title)) {
+          state.categories = state.categories.filter((c) => c.id !== cat.id);
+        }
+        if (focusedTarget && focusedTarget.type === 'category' && focusedTarget.id === cat.id) {
+          focusedTarget = null;
+        }
+        saveState();
+        renderAll();
+      });
+      controls.appendChild(delBtn);
+
+      const chev = document.createElement('span');
+      chev.className = 'chevron' + (collapsed ? ' collapsed' : '');
+      chev.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>';
+      controls.appendChild(chev);
+
+      header.appendChild(titleGroup);
+      header.appendChild(controls);
+      header.addEventListener('click', (e) => {
+        if (e.target.closest('.drag-handle')) return;
+        cat.collapsed = !collapsed;
+        saveState();
+        renderAll();
+      });
+      card.appendChild(header);
+
+      if (!collapsed) {
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.addEventListener('click', (e) => {
+          if (e.target === body || e.target.classList.contains('chips-wrap')) {
+            if (!isFocused) focusInputFor('category', cat.id);
+          }
+        });
+
+        const chipsWrap = document.createElement('div');
+        chipsWrap.className = 'chips-wrap' + (isFocused ? ' has-input-below' : '');
+        const populateChips = () => {
+          chipsWrap.innerHTML = '';
+          badge.textContent = String(cat.tasks.length);
+          cat.tasks.forEach((task, idx) => {
+            chipsWrap.appendChild(buildTaskChip(task, 'category', cat.id, idx));
+          });
+        };
+        populateChips();
+        body.appendChild(chipsWrap);
+
+        if (isFocused) {
+          body.appendChild(buildQuickInput('category', cat.id, populateChips));
+        }
+
+        card.appendChild(body);
+      }
+
+      return card;
+    }
+
+    // =========================================================
+    // גרירה לשינוי סדר קבוצות מיוחדות (מגע ועכבר)
+    // =========================================================
+    function attachCategoryDrag(handle, card, catId) {
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const container = document.getElementById('categoriesContainer');
+        const startY = e.clientY;
+        card.classList.add('is-dragging');
+        handle.setPointerCapture(e.pointerId);
+
+        const onMove = (ev) => {
+          const dy = ev.clientY - startY;
+          card.style.transform = `translateY(${dy}px)`;
+
+          const siblings = Array.from(container.querySelectorAll('.card.is-category-card:not(.is-dragging)'));
+          for (const sib of siblings) {
+            const rect = sib.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            if (ev.clientY < midY && card.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_PRECEDING) {
+              container.insertBefore(card, sib);
+              card.style.transform = '';
+              break;
+            } else if (ev.clientY > midY && card.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING) {
+              container.insertBefore(card, sib.nextSibling);
+              card.style.transform = '';
+              break;
+            }
+          }
+        };
+
+        const onEnd = () => {
+          card.classList.remove('is-dragging');
+          card.style.transform = '';
+          handle.removeEventListener('pointermove', onMove);
+          handle.removeEventListener('pointerup', onEnd);
+          handle.removeEventListener('pointercancel', onEnd);
+
+          const orderedIds = Array.from(container.querySelectorAll('.card.is-category-card')).map((el) => el.dataset.catId);
+          const byId = new Map(state.categories.map((c) => [c.id, c]));
+          const reordered = [];
+          orderedIds.forEach((id) => {
+            if (byId.has(id)) {
+              reordered.push(byId.get(id));
+              byId.delete(id);
+            }
+          });
+          byId.forEach((c) => reordered.push(c));
+          state.categories = reordered;
+          saveState();
+        };
+
+        handle.addEventListener('pointermove', onMove);
+        handle.addEventListener('pointerup', onEnd);
+        handle.addEventListener('pointercancel', onEnd);
+      });
+    }
+
+    // =========================================================
+    // בועית משימה + מחיקה / עריכה (לחיצה ארוכה) / העברה
+    // =========================================================
+    function buildTaskChip(task, type, id, idx) {
+      const chip = document.createElement('div');
+      chip.className = 'chip-item';
+      if (type === 'category') chip.classList.add('is-cat');
+      else if (task.carriedOver) chip.classList.add('is-carried');
+
+      const txt = document.createElement('span');
+      txt.className = 'chip-text';
+      txt.textContent = task.text;
+
+      const moveBtn = document.createElement('button');
+      moveBtn.type = 'button';
+      moveBtn.className = 'chip-move-btn';
+      moveBtn.title = 'העבר משימה';
+      moveBtn.textContent = '⇄';
+      moveBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openMoveModal(type, id, idx, task.text);
+      });
+
+      let pressTimer = null;
+      let longPressed = false;
+
+      chip.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.chip-move-btn')) return;
+        longPressed = false;
+        pressTimer = setTimeout(() => {
+          longPressed = true;
+          openEditModal(type, id, idx, task.text);
+        }, 480);
+      });
+
+      const cancelPress = () => clearTimeout(pressTimer);
+      chip.addEventListener('pointerup', cancelPress);
+      chip.addEventListener('pointerleave', cancelPress);
+      chip.addEventListener('pointercancel', cancelPress);
+
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (longPressed) return;
+        pushUndo(`"${task.text}" נמחקה`);
+        if (type === 'day') {
+          state.days[id].splice(idx, 1);
+          if (state.days[id].length === 0 && !(focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === id)) {
+            delete state.days[id];
+          }
+        } else {
+          const cat = state.categories.find((c) => c.id === id);
+          if (cat) {
+            cat.tasks.splice(idx, 1);
+            if (cat.tasks.length === 0 && !(focusedTarget && focusedTarget.type === 'category' && focusedTarget.id === id)) {
+              cat.active = false;
+            }
+          }
+        }
+        saveState();
+        renderAll();
+      });
+
+      chip.appendChild(txt);
+      chip.appendChild(moveBtn);
+      return chip;
+    }
+
+    // =========================================================
+    // שדה קלט מהיר בפסיקים (ללא הורדת מקלדת)
+    // =========================================================
+    function buildQuickInput(type, id, onInlineUpdate) {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'quick-input';
+      input.dataset.quickInput = `${type}:${id}`;
+      input.placeholder = 'הקלד משימות מופרדות בפסיק (לדוגמה: אימון, כביסה,)...';
+
+      const appendTasks = (items) => {
+        let added = false;
+        items.forEach((raw) => {
+          const clean = raw.trim();
+          if (!clean) return;
+          if (type === 'day') {
+            if (!Array.isArray(state.days[id])) state.days[id] = [];
+            state.days[id].push({ id: uid(), text: clean, carriedOver: false });
+          } else {
+            const cat = state.categories.find((c) => c.id === id);
+            if (cat) {
+              cat.active = true;
+              cat.tasks.push({ id: uid(), text: clean });
+            }
+          }
+          added = true;
+        });
+        if (added) {
+          saveState();
+          onInlineUpdate();
+        }
+      };
+
+      input.addEventListener('input', () => {
+        if (input.value.includes(',')) {
+          const parts = input.value.split(',');
+          const remainder = parts.pop();
+          appendTasks(parts);
+          input.value = remainder;
+        }
+      });
+
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const clean = input.value.trim();
+          if (clean) {
+            appendTasks([clean]);
+            input.value = '';
+          } else {
+            input.blur();
+          }
+        }
+      });
+
+      input.addEventListener('blur', () => {
+        const clean = input.value.trim();
+        if (clean) {
+          appendTasks([clean]);
+          input.value = '';
+        }
+        if (type === 'day') {
+          if (!state.days[id] || state.days[id].length === 0) delete state.days[id];
+        } else {
+          const cat = state.categories.find((c) => c.id === id);
+          if (cat && cat.tasks.length === 0) {
+            cat.active = false;
+          }
+        }
+        focusedTarget = null;
+        saveState();
+        renderAll();
+      });
+
+      return input;
+    }
+
+    // =========================================================
+    // פופאובר קבוצות מיוחדות
+    // =========================================================
+    function updatePopoverVisibility() {
+      document.getElementById('categoriesPopover').classList.toggle('hidden', !categoriesPopoverOpen);
+      document.getElementById('categoriesPopoverBackdrop').classList.toggle('hidden', !categoriesPopoverOpen);
+      if (categoriesPopoverOpen) renderCategoryPopoverBar();
+    }
+
+    function renderCategoryPopoverBar() {
+      const bar = document.getElementById('categorySelectorBar');
+      bar.innerHTML = '';
+
+      PRESET_CATEGORIES.forEach((title) => {
+        if (!state.categories.some((c) => c.title === title)) {
+          state.categories.push({ id: 'cat_' + uid(), title, active: false, collapsed: false, tasks: [] });
+        }
+      });
+
+      state.categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn' + (cat.active ? ' active' : '');
+        btn.textContent = cat.title;
+        btn.addEventListener('click', () => {
+          categoriesPopoverOpen = false;
+          updatePopoverVisibility();
+          focusInputFor('category', cat.id);
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    // =========================================================
+    // מודל עריכה ומודל העברה
+    // =========================================================
+    function openEditModal(type, id, taskIdx, currentText) {
+      editingContext = { type, id, taskIdx };
       const input = document.getElementById('editTaskInput');
-      input.value = task.text;
+      input.value = currentText;
       document.getElementById('editModal').classList.remove('hidden');
-      requestAnimationFrame(() => {
+      setTimeout(() => {
         input.focus();
         input.select();
-      });
+      }, 20);
     }
 
     function closeEditModal() {
@@ -1484,46 +1855,49 @@
 
     function saveEditedTask() {
       if (!editingContext) return;
-      const newText = document.getElementById('editTaskInput').value.trim();
-      if (newText) {
-        const arr = editingContext.type === 'day'
-          ? state.days[editingContext.containerId]
-          : (state.categories.find((c) => c.id === editingContext.containerId) || {}).tasks;
-        const item = Array.isArray(arr) ? arr.find((t) => t.id === editingContext.taskId) : null;
-        if (item) {
-          item.text = newText;
-          saveState();
-          renderAll();
-        }
+      const val = document.getElementById('editTaskInput').value.trim();
+      if (!val) return;
+      const { type, id, taskIdx } = editingContext;
+      if (type === 'day' && state.days[id] && state.days[id][taskIdx]) {
+        state.days[id][taskIdx].text = val;
+      } else if (type === 'category') {
+        const cat = state.categories.find((c) => c.id === id);
+        if (cat && cat.tasks[taskIdx]) cat.tasks[taskIdx].text = val;
       }
       closeEditModal();
+      saveState();
+      renderAll();
     }
 
-    // העברת משימה
-    function openMoveModal(type, containerId, task) {
-      movingContext = { type, containerId, taskId: task.id };
-      document.getElementById('moveTaskPreview').textContent = `"${task.text}"`;
+    function openMoveModal(type, id, taskIdx, text) {
+      movingContext = { type, id, taskIdx };
+      document.getElementById('moveTaskPreview').textContent = `"${text}"`;
 
       const daysGrid = document.getElementById('moveDaysGrid');
       daysGrid.innerHTML = '';
-      DAY_NAMES.forEach((name, idx) => {
+      getChronologicalDays().forEach((d) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'move-target-btn';
-        btn.textContent = name;
-        btn.disabled = type === 'day' && containerId === idx;
-        btn.addEventListener('click', () => executeMove('day', idx));
+        btn.textContent = DAY_NAMES[d];
+        btn.disabled = type === 'day' && id === d;
+        btn.addEventListener('click', () => executeMove('day', d));
         daysGrid.appendChild(btn);
       });
 
       const catsGrid = document.getElementById('moveCategoriesGrid');
       catsGrid.innerHTML = '';
+      PRESET_CATEGORIES.forEach((title) => {
+        if (!state.categories.some((c) => c.title === title)) {
+          state.categories.push({ id: 'cat_' + uid(), title, active: false, collapsed: false, tasks: [] });
+        }
+      });
       state.categories.forEach((cat) => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'move-target-btn cat';
         btn.textContent = cat.title;
-        btn.disabled = type === 'category' && containerId === cat.id;
+        btn.disabled = type === 'category' && id === cat.id;
         btn.addEventListener('click', () => executeMove('category', cat.id));
         catsGrid.appendChild(btn);
       });
@@ -1538,506 +1912,45 @@
 
     function executeMove(destType, destId) {
       if (!movingContext) return;
-      const srcArr = movingContext.type === 'day'
-        ? state.days[movingContext.containerId]
-        : (state.categories.find((c) => c.id === movingContext.containerId) || {}).tasks;
-      if (!Array.isArray(srcArr)) return;
-      const idx = srcArr.findIndex((t) => t.id === movingContext.taskId);
-      if (idx === -1) return;
-
-      const [moved] = srcArr.splice(idx, 1);
-      if (movingContext.type === 'day' && srcArr.length === 0) {
-        delete state.days[movingContext.containerId];
-      }
-
-      if (destType === 'day') {
-        if (!Array.isArray(state.days[destId])) state.days[destId] = [];
-        state.collapsedDays[destId] = false;
-        state.days[destId].push({ id: moved.id, text: moved.text, carriedOver: false });
+      let moved = null;
+      if (movingContext.type === 'day') {
+        moved = state.days[movingContext.id].splice(movingContext.taskIdx, 1)[0];
+        if (state.days[movingContext.id].length === 0) delete state.days[movingContext.id];
       } else {
-        const cat = state.categories.find((c) => c.id === destId);
-        if (cat) {
-          cat.active = true;
-          cat.collapsed = false;
-          cat.tasks.push({ id: moved.id, text: moved.text });
+        const src = state.categories.find((c) => c.id === movingContext.id);
+        if (src) {
+          moved = src.tasks.splice(movingContext.taskIdx, 1)[0];
+          if (src.tasks.length === 0) src.active = false;
         }
       }
 
-      saveState();
+      if (moved) {
+        moved.carriedOver = false;
+        if (destType === 'day') {
+          if (!Array.isArray(state.days[destId])) state.days[destId] = [];
+          state.days[destId].push(moved);
+        } else {
+          const dst = state.categories.find((c) => c.id === destId);
+          if (dst) {
+            dst.active = true;
+            dst.tasks.push(moved);
+          }
+        }
+      }
+
       closeMoveModal();
+      saveState();
       renderAll();
     }
 
     // =========================================================
-    // גרירה לשינוי סדר הקבוצות המיוחדות (תומך מגע + עכבר)
-    // =========================================================
-    function attachCategoryDragHandle(handleEl, cardEl, catId) {
-      handleEl.addEventListener('pointerdown', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-
-        const container = document.getElementById('categoriesContainer');
-        if (!container || container.children.length < 2) return;
-
-        handleEl.setPointerCapture(e.pointerId);
-        cardEl.classList.add('is-dragging');
-        if (navigator.vibrate) {
-          try { navigator.vibrate(12); } catch (_) {}
-        }
-
-        let startY = e.clientY;
-        let hasReordered = false;
-
-        const onPointerMove = (moveEvent) => {
-          const dy = moveEvent.clientY - startY;
-          cardEl.style.transform = `translateY(${dy}px)`;
-
-          const siblings = Array.from(container.children).filter((el) => el !== cardEl);
-          for (const sib of siblings) {
-            const rect = sib.getBoundingClientRect();
-            const midY = rect.top + rect.height / 2;
-            const sibCatId = sib.getAttribute('data-cat-id');
-
-            const isBelow = (cardEl.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-            if (isBelow && moveEvent.clientY > midY) {
-              const beforeTop = cardEl.getBoundingClientRect().top;
-              container.insertBefore(sib, cardEl);
-              swapCategoriesOrder(catId, sibCatId);
-              const afterTop = cardEl.getBoundingClientRect().top;
-              startY += (afterTop - beforeTop);
-              cardEl.style.transform = `translateY(${moveEvent.clientY - startY}px)`;
-              hasReordered = true;
-              break;
-            } else if (!isBelow && moveEvent.clientY < midY) {
-              const beforeTop = cardEl.getBoundingClientRect().top;
-              container.insertBefore(cardEl, sib);
-              swapCategoriesOrder(catId, sibCatId);
-              const afterTop = cardEl.getBoundingClientRect().top;
-              startY += (afterTop - beforeTop);
-              cardEl.style.transform = `translateY(${moveEvent.clientY - startY}px)`;
-              hasReordered = true;
-              break;
-            }
-          }
-        };
-
-        const finishDrag = () => {
-          cardEl.classList.remove('is-dragging');
-          cardEl.style.transform = '';
-          handleEl.removeEventListener('pointermove', onPointerMove);
-          handleEl.removeEventListener('pointerup', finishDrag);
-          handleEl.removeEventListener('pointercancel', finishDrag);
-          if (hasReordered) {
-            saveState();
-          }
-        };
-
-        handleEl.addEventListener('pointermove', onPointerMove);
-        handleEl.addEventListener('pointerup', finishDrag);
-        handleEl.addEventListener('pointercancel', finishDrag);
-      });
-    }
-
-    function swapCategoriesOrder(catIdA, catIdB) {
-      const idxA = state.categories.findIndex((c) => c.id === catIdA);
-      const idxB = state.categories.findIndex((c) => c.id === catIdB);
-      if (idxA === -1 || idxB === -1) return;
-      const temp = state.categories[idxA];
-      state.categories[idxA] = state.categories[idxB];
-      state.categories[idxB] = temp;
-    }
-
-    // =========================================================
-    // יצירת רכיב בועית משימה
-    // =========================================================
-    function createChipElement(type, containerId, task) {
-      const chip = document.createElement('div');
-      chip.className = 'chip-item';
-      if (type === 'day' && task.carriedOver) chip.classList.add('is-carried');
-      if (type === 'category') chip.classList.add('is-cat');
-
-      const span = document.createElement('span');
-      span.className = 'chip-text';
-      span.textContent = task.text;
-      chip.appendChild(span);
-
-      const moveBtn = document.createElement('button');
-      moveBtn.type = 'button';
-      moveBtn.className = 'chip-move-btn';
-      moveBtn.setAttribute('aria-label', 'העבר משימה');
-      moveBtn.innerHTML = `<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" /></svg>`;
-      moveBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-      moveBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openMoveModal(type, containerId, task);
-      });
-      chip.appendChild(moveBtn);
-
-      // לחיצה ארוכה לעריכה / קצרה למחיקה
-      let pressTimer = null;
-      let longPressTriggered = false;
-      let sx = 0, sy = 0;
-
-      chip.addEventListener('pointerdown', (e) => {
-        if (e.button && e.button !== 0) return;
-        longPressTriggered = false;
-        sx = e.clientX;
-        sy = e.clientY;
-        pressTimer = setTimeout(() => {
-          longPressTriggered = true;
-          if (navigator.vibrate) {
-            try { navigator.vibrate(15); } catch (_) {}
-          }
-          openEditModal(type, containerId, task);
-        }, 460);
-      });
-
-      chip.addEventListener('pointermove', (e) => {
-        if (!pressTimer) return;
-        if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) {
-          clearTimeout(pressTimer);
-          pressTimer = null;
-        }
-      });
-
-      const cancelPress = () => {
-        if (pressTimer) {
-          clearTimeout(pressTimer);
-          pressTimer = null;
-        }
-      };
-      chip.addEventListener('pointerup', cancelPress);
-      chip.addEventListener('pointercancel', cancelPress);
-      chip.addEventListener('pointerleave', cancelPress);
-
-      chip.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (longPressTriggered) {
-          longPressTriggered = false;
-          return;
-        }
-        deleteTask(type, containerId, task.id);
-      });
-
-      return chip;
-    }
-
-    // =========================================================
-    // רינדור המסך
-    // =========================================================
-    function renderHeader() {
-      const todayIdx = getTodayIndex();
-      document.getElementById('todayLabel').textContent = `היום: ${DAY_NAMES[todayIdx]}`;
-
-      const bar = document.getElementById('daySelectorBar');
-      bar.innerHTML = '';
-
-      DAY_NAMES.forEach((name, idx) => {
-        const hasTasks = Array.isArray(state.days[idx]) && state.days[idx].length > 0;
-        const isFocused = focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === idx;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'day-btn';
-        if (idx === todayIdx) btn.classList.add('is-today');
-        if (hasTasks || isFocused) btn.classList.add('is-active');
-        btn.textContent = name;
-        btn.addEventListener('click', () => focusInputFor('day', idx));
-        bar.appendChild(btn);
-      });
-    }
-
-    function renderDays() {
-      const container = document.getElementById('daysContainer');
-      container.innerHTML = '';
-      const todayIdx = getTodayIndex();
-
-      getChronologicalDays().forEach((dayIdx) => {
-        const tasks = Array.isArray(state.days[dayIdx]) ? state.days[dayIdx] : [];
-        const isFocused = focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === dayIdx;
-        if (tasks.length === 0 && !isFocused) return;
-
-        const isToday = dayIdx === todayIdx;
-        const collapsed = Boolean(state.collapsedDays[dayIdx]);
-
-        const card = document.createElement('section');
-        card.className = `card${isToday ? ' is-today-card' : ''}`;
-
-        const header = document.createElement('div');
-        header.className = 'card-header';
-        header.addEventListener('click', () => {
-          if (focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === dayIdx) focusedTarget = null;
-          state.collapsedDays[dayIdx] = !collapsed;
-          if (freshEmptyDay === dayIdx && tasks.length === 0) {
-            cleanupFreshEmpty();
-            renderAll();
-            return;
-          }
-          saveState();
-          renderDays();
-        });
-
-        const titleGroup = document.createElement('div');
-        titleGroup.className = 'card-title-group';
-
-        const title = document.createElement('h2');
-        title.className = 'card-title';
-        title.textContent = DAY_NAMES[dayIdx];
-        titleGroup.appendChild(title);
-
-        if (isToday) {
-          const tag = document.createElement('span');
-          tag.className = 'today-tag';
-          tag.textContent = 'היום';
-          titleGroup.appendChild(tag);
-        }
-
-        const controls = document.createElement('div');
-        controls.className = 'card-controls';
-
-        if (collapsed && tasks.length > 0) {
-          const badge = document.createElement('span');
-          badge.className = 'count-badge';
-          badge.textContent = tasks.length;
-          controls.appendChild(badge);
-        }
-
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'icon-btn';
-        addBtn.setAttribute('aria-label', 'הוסף משימה');
-        addBtn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>`;
-        addBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          focusInputFor('day', dayIdx);
-        });
-        controls.appendChild(addBtn);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'icon-btn del-btn';
-        delBtn.setAttribute('aria-label', 'מחק יום');
-        delBtn.innerHTML = `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>`;
-        delBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          deleteDay(dayIdx);
-        });
-        controls.appendChild(delBtn);
-
-        const chev = document.createElement('span');
-        chev.className = `chevron${collapsed ? ' collapsed' : ''}`;
-        chev.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>`;
-        controls.appendChild(chev);
-
-        header.appendChild(titleGroup);
-        header.appendChild(controls);
-        card.appendChild(header);
-
-        if (!collapsed) {
-          const body = document.createElement('div');
-          body.className = (tasks.length > 0 || isFocused) ? 'card-body' : 'card-body hidden';
-          body.addEventListener('click', (e) => {
-            if (e.target === body || e.target.hasAttribute('data-chips-day')) {
-              focusInputFor('day', dayIdx);
-            }
-          });
-
-          const chipsWrap = document.createElement('div');
-          chipsWrap.setAttribute('data-chips-day', dayIdx);
-          chipsWrap.className = tasks.length > 0
-            ? (isFocused ? 'chips-wrap has-input-below' : 'chips-wrap')
-            : 'chips-wrap hidden';
-          tasks.forEach((t) => chipsWrap.appendChild(createChipElement('day', dayIdx, t)));
-          body.appendChild(chipsWrap);
-
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.setAttribute('data-input-day', dayIdx);
-          input.className = isFocused ? 'quick-input' : 'quick-input hidden';
-          input.placeholder = 'כתוב משימה והפרד בפסיק...';
-          bindCommaInput(input, 'day', dayIdx, (clean) => addTaskToDayInPlace(dayIdx, clean));
-          body.appendChild(input);
-
-          card.appendChild(body);
-        }
-
-        container.appendChild(card);
-      });
-
-      updateLayoutVisibility();
-    }
-
-    function renderCategories() {
-      const selectorBar = document.getElementById('categorySelectorBar');
-      selectorBar.innerHTML = '';
-
-      state.categories.forEach((cat) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `preset-btn${cat.active ? ' active' : ''}`;
-        btn.textContent = cat.title;
-        btn.addEventListener('click', () => {
-          categoriesPopoverOpen = false;
-          updatePopoverVisibility();
-          focusInputFor('category', cat.id);
-        });
-        selectorBar.appendChild(btn);
-      });
-
-      const container = document.getElementById('categoriesContainer');
-      container.innerHTML = '';
-
-      const activeCats = state.categories.filter((c) => c.active);
-      activeCats.forEach((cat) => {
-        const isFocused = focusedTarget && focusedTarget.type === 'category' && focusedTarget.id === cat.id;
-
-        const card = document.createElement('section');
-        card.className = 'card is-category-card';
-        card.setAttribute('data-cat-id', cat.id);
-
-        const header = document.createElement('div');
-        header.className = 'card-header';
-        header.addEventListener('click', () => {
-          if (focusedTarget && focusedTarget.type === 'category' && focusedTarget.id === cat.id) focusedTarget = null;
-          cat.collapsed = !cat.collapsed;
-          if (freshEmptyCatId === cat.id && cat.tasks.length === 0) {
-            cleanupFreshEmpty();
-            renderAll();
-            return;
-          }
-          saveState();
-          renderCategories();
-        });
-
-        const titleGroup = document.createElement('div');
-        titleGroup.className = 'card-title-group';
-
-        // ידית גרירה לשינוי סדר הקבוצות
-        const dragHandle = document.createElement('span');
-        dragHandle.className = 'drag-handle';
-        dragHandle.title = 'גרור לשינוי סדר';
-        dragHandle.setAttribute('aria-label', 'גרור לשינוי סדר');
-        dragHandle.innerHTML = `<svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>`;
-        attachCategoryDragHandle(dragHandle, card, cat.id);
-        titleGroup.appendChild(dragHandle);
-
-        const dot = document.createElement('span');
-        dot.className = 'cat-dot';
-        titleGroup.appendChild(dot);
-
-        const title = document.createElement('h2');
-        title.className = 'card-title';
-        title.textContent = cat.title;
-        titleGroup.appendChild(title);
-
-        const controls = document.createElement('div');
-        controls.className = 'card-controls';
-
-        if (cat.collapsed && cat.tasks.length > 0) {
-          const badge = document.createElement('span');
-          badge.className = 'count-badge';
-          badge.textContent = cat.tasks.length;
-          controls.appendChild(badge);
-        }
-
-        const addBtn = document.createElement('button');
-        addBtn.type = 'button';
-        addBtn.className = 'icon-btn';
-        addBtn.setAttribute('aria-label', 'הוסף פריט');
-        addBtn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>`;
-        addBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          focusInputFor('category', cat.id);
-        });
-        controls.appendChild(addBtn);
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'icon-btn del-btn';
-        delBtn.setAttribute('aria-label', 'מחק קטגוריה');
-        delBtn.innerHTML = `<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>`;
-        delBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          deleteCategory(cat.id);
-        });
-        controls.appendChild(delBtn);
-
-        const chev = document.createElement('span');
-        chev.className = `chevron${cat.collapsed ? ' collapsed' : ''}`;
-        chev.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" /></svg>`;
-        controls.appendChild(chev);
-
-        header.appendChild(titleGroup);
-        header.appendChild(controls);
-        card.appendChild(header);
-
-        if (!cat.collapsed) {
-          const body = document.createElement('div');
-          body.className = (cat.tasks.length > 0 || isFocused) ? 'card-body' : 'card-body hidden';
-          body.addEventListener('click', (e) => {
-            if (e.target === body || e.target.hasAttribute('data-chips-cat')) {
-              focusInputFor('category', cat.id);
-            }
-          });
-
-          const chipsWrap = document.createElement('div');
-          chipsWrap.setAttribute('data-chips-cat', cat.id);
-          chipsWrap.className = cat.tasks.length > 0
-            ? (isFocused ? 'chips-wrap has-input-below' : 'chips-wrap')
-            : 'chips-wrap hidden';
-          cat.tasks.forEach((t) => chipsWrap.appendChild(createChipElement('category', cat.id, t)));
-          body.appendChild(chipsWrap);
-
-          const input = document.createElement('input');
-          input.type = 'text';
-          input.setAttribute('data-input-cat', cat.id);
-          input.className = isFocused ? 'quick-input' : 'quick-input hidden';
-          input.placeholder = 'הוסף פריט והפרד בפסיק...';
-          bindCommaInput(input, 'category', cat.id, (clean) => addTaskToCategoryInPlace(cat.id, clean));
-          body.appendChild(input);
-
-          card.appendChild(body);
-        }
-
-        container.appendChild(card);
-      });
-
-      updateLayoutVisibility();
-    }
-
-    function updatePopoverVisibility() {
-      const pop = document.getElementById('categoriesPopover');
-      const bg = document.getElementById('categoriesPopoverBackdrop');
-      pop.classList.toggle('hidden', !categoriesPopoverOpen);
-      bg.classList.toggle('hidden', !categoriesPopoverOpen);
-    }
-
-    function updateLayoutVisibility() {
-      const hasDays = getChronologicalDays().some((d) => {
-        const hasTasks = Array.isArray(state.days[d]) && state.days[d].length > 0;
-        const isFocused = focusedTarget && focusedTarget.type === 'day' && focusedTarget.id === d;
-        return hasTasks || isFocused;
-      });
-      const hasCats = state.categories.some((c) => c.active);
-
-      document.getElementById('emptyState').classList.toggle('hidden', hasDays || hasCats);
-      document.getElementById('categoriesDivider').classList.toggle('hidden', !(hasDays && hasCats));
-    }
-
-    function renderAll() {
-      renderHeader();
-      renderDays();
-      renderCategories();
-    }
-
-    // =========================================================
-    // תצוגה מקדימה של הווידג'ט (2x3 / 2x4 בשורה אחת לכל יום/קבוצה)
+    // תצוגה מקדימה של הווידג'ט (2x2 / 2x3 בשורה אחת לכל יום/קבוצה)
     // =========================================================
     function renderWidgetSimulation() {
       const list = document.getElementById('widgetSimList');
       list.innerHTML = '';
       let rowsCount = 0;
 
-      // ימים כרונולוגיים: "ראשון: משימה 1, משימה 2"
       getChronologicalDays().forEach((d) => {
         const tasks = Array.isArray(state.days[d]) ? state.days[d] : [];
         if (tasks.length === 0) return;
@@ -2047,7 +1960,8 @@
 
         const prefix = document.createElement('strong');
         prefix.style.color = d === getTodayIndex() ? '#b8d4f5' : '#90b8f8';
-        prefix.textContent = `${DAY_NAMES[d]}: `;
+        const dayTitle = DAY_NAMES[d] === 'מוצ"ש' ? 'מוצ"ש' : `יום ${DAY_NAMES[d]}`;
+        prefix.textContent = `${dayTitle}: `;
         row.appendChild(prefix);
 
         tasks.forEach((t, idx) => {
@@ -2065,7 +1979,6 @@
         list.appendChild(row);
       });
 
-      // קבוצות מיוחדות לפי סדר הגרירה
       state.categories.forEach((cat) => {
         if (!cat.active || !cat.tasks || cat.tasks.length === 0) return;
         rowsCount++;
@@ -2092,6 +2005,58 @@
     }
 
     // =========================================================
+    // גיבוי ושחזור מקובץ מוכן (.json) — אנדרואיד + דפדפן
+    // =========================================================
+    function setBackupStatus(msg, isError) {
+      const el = document.getElementById('backupStatus');
+      el.style.color = isError ? '#fdba74' : '#8ee6c0';
+      el.textContent = msg;
+    }
+
+    function applyImportedJsonText(rawText) {
+      try {
+        const parsed = JSON.parse(rawText.trim());
+        if (!parsed || typeof parsed !== 'object') throw new Error('invalid');
+        state = {
+          lastDate: parsed.lastDate || getTodayDateKey(),
+          days: parsed.days && typeof parsed.days === 'object' ? parsed.days : {},
+          collapsedDays: parsed.collapsedDays && typeof parsed.collapsedDays === 'object' ? parsed.collapsedDays : {},
+          categories: normalizeCategories(parsed.categories)
+        };
+        saveState();
+        renderAll();
+        setBackupStatus('המשימות שוחזרו בהצלחה!', false);
+        setTimeout(() => {
+          document.getElementById('backupModal').classList.add('hidden');
+        }, 1000);
+      } catch (e) {
+        setBackupStatus('הקובץ אינו תקין — בחר קובץ גיבוי של DailyTasks.', true);
+      }
+    }
+
+    // קריאות חזרה (Callbacks) מאנדרואיד אחרי שמירה/טעינה של קובץ
+    window.onNativeBackupSaved = function (success) {
+      if (success) {
+        setBackupStatus('קובץ הגיבוי נשמר בהצלחה!', false);
+      } else {
+        setBackupStatus('השמירה בוטלה או נכשלה.', true);
+      }
+    };
+
+    window.onNativeBackupRestored = function (success) {
+      if (success) {
+        loadState();
+        renderAll();
+        setBackupStatus('המשימות שוחזרו בהצלחה!', false);
+        setTimeout(() => {
+          document.getElementById('backupModal').classList.add('hidden');
+        }, 1000);
+      } else {
+        setBackupStatus('לא ניתן היה לטעון את הקובץ — ודא שבחרת קובץ גיבוי תקין.', true);
+      }
+    };
+
+    // =========================================================
     // טיפול בכפתור אחורה בטלפון + חיבור ל-Android Widget
     // =========================================================
     function showExitToast() {
@@ -2102,7 +2067,9 @@
     }
 
     function setupBackButtonHandler() {
-      history.pushState({ dtGuard: true }, '');
+      try {
+        history.pushState({ dtGuard: true }, '');
+      } catch (e) {}
       window.addEventListener('popstate', () => {
         if (editingContext) {
           closeEditModal();
@@ -2111,6 +2078,11 @@
         }
         if (movingContext) {
           closeMoveModal();
+          history.pushState({ dtGuard: true }, '');
+          return;
+        }
+        if (!document.getElementById('backupModal').classList.contains('hidden')) {
+          document.getElementById('backupModal').classList.add('hidden');
           history.pushState({ dtGuard: true }, '');
           return;
         }
@@ -2138,7 +2110,6 @@
       });
     }
 
-    // פונקציות גשר שנקראות מהווידג'ט באנדרואיד
     window.triggerQuickAddToday = function () {
       focusInputFor('day', getTodayIndex());
     };
@@ -2157,7 +2128,6 @@
       renderAll();
       setupBackButtonHandler();
 
-      // כפתור תצוגה מקדימה של הווידג'ט מוצג רק בדפדפן (מוסתר בתוך אפליקציית האנדרואיד)
       if (!window.AndroidBridge) {
         const previewBtn = document.getElementById('openWidgetPreviewBtn');
         previewBtn.classList.remove('hidden');
@@ -2167,27 +2137,79 @@
         });
       }
 
-      document.getElementById('closeWidgetPreviewBtn').addEventListener('click', () => {
+      const closeWidgetPreview = () => {
         document.getElementById('widgetPreviewModal').classList.add('hidden');
-      });
+      };
+      document.getElementById('closeWidgetPreviewBtn').addEventListener('click', closeWidgetPreview);
       document.getElementById('widgetPreviewModal').addEventListener('click', (e) => {
-        if (e.target.id === 'widgetPreviewModal') e.target.classList.add('hidden');
+        if (e.target.id === 'widgetPreviewModal') closeWidgetPreview();
       });
 
+      const tab2x2 = document.getElementById('tab2x2');
       const tab2x3 = document.getElementById('tab2x3');
-      const tab2x4 = document.getElementById('tab2x4');
       const simFrame = document.getElementById('widgetSimFrame');
-      tab2x3.addEventListener('click', () => {
-        tab2x3.classList.add('active');
-        tab2x4.classList.remove('active');
-        simFrame.classList.remove('size-2x4');
-        simFrame.classList.add('size-2x3');
-      });
-      tab2x4.addEventListener('click', () => {
-        tab2x4.classList.add('active');
+      tab2x2.addEventListener('click', () => {
+        tab2x2.classList.add('active');
         tab2x3.classList.remove('active');
         simFrame.classList.remove('size-2x3');
-        simFrame.classList.add('size-2x4');
+        simFrame.classList.add('size-2x2');
+      });
+      tab2x3.addEventListener('click', () => {
+        tab2x3.classList.add('active');
+        tab2x2.classList.remove('active');
+        simFrame.classList.remove('size-2x2');
+        simFrame.classList.add('size-2x3');
+      });
+
+      // מודל גיבוי ושחזור מקובץ
+      const backupModal = document.getElementById('backupModal');
+      const backupFileInput = document.getElementById('backupFileInput');
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        setBackupStatus('', false);
+        backupModal.classList.remove('hidden');
+      });
+
+      const closeBackup = () => backupModal.classList.add('hidden');
+      document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackup);
+      backupModal.addEventListener('click', (e) => {
+        if (e.target.id === 'backupModal') closeBackup();
+      });
+
+      document.getElementById('exportFileBtn').addEventListener('click', () => {
+        const serialized = JSON.stringify(state, null, 2);
+        if (window.AndroidBridge && typeof window.AndroidBridge.exportBackupFile === 'function') {
+          window.AndroidBridge.exportBackupFile(serialized);
+        } else {
+          const blob = new Blob([serialized], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `DailyTasks_Backup_${getTodayDateKey()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          setBackupStatus('קובץ הגיבוי הורד בהצלחה!', false);
+        }
+      });
+
+      document.getElementById('importFileBtn').addEventListener('click', () => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.importBackupFile === 'function') {
+          window.AndroidBridge.importBackupFile();
+        } else {
+          backupFileInput.value = '';
+          backupFileInput.click();
+        }
+      });
+
+      backupFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => applyImportedJsonText(String(reader.result || ''));
+        reader.onerror = () => setBackupStatus('שגיאה בקריאת הקובץ.', true);
+        reader.readAsText(file, 'utf-8');
       });
 
       document.getElementById('floatingCategoriesBtn').addEventListener('click', () => {
@@ -2262,3 +2284,4 @@
   </script>
 </body>
 </html>
+```
