@@ -1,19 +1,7 @@
 name: Build DailyTasks APK
-
-on:
-push:
-branches:
-- main
-- master
-workflow_dispatch:
-
-jobs:
-build:
-runs-on: ubuntu-latest
-permissions:
-contents: write
-
-steps:
+on: push: branches: [ main, master ] workflow_dispatch:
+jobs: build: runs-on: ubuntu-latest permissions: contents: write
+steps:    
   - name: Checkout repository
     uses: actions/checkout@v4
 
@@ -836,3 +824,4 @@ steps:
     with:
       name: DailyTasks-APK
       path: DailyTasks.apk
+
