@@ -1,7 +1,9 @@
 name: Build DailyTasks APK
 ​on:
 push:
-branches: [ main, master ]
+branches:
+- main
+- master
 workflow_dispatch:
 ​jobs:
 build:
@@ -20,7 +22,7 @@ distribution: 'temurin'
 uses: gradle/actions/setup-gradle@v4
 with:
 gradle-version: '8.7'
-​- name: Restore or Create Persistent Signing Keystore
+​- name: Setup Signing Keystore
 run: |
 if [ -f "DailyTasks-Android/build.gradle" ]; then
 cd DailyTasks-Android
@@ -29,15 +31,7 @@ mkdir -p ~/.android
 if [ -f "app/debug.keystore" ]; then
 cp app/debug.keystore ~/.android/debug.keystore
 else
-keytool -genkeypair -v 
--keystore ~/.android/debug.keystore 
--storepass android 
--alias androiddebugkey 
--keypass android 
--keyalg RSA 
--keysize 2048 
--validity 10000 
--dname "CN=Android Debug,O=Android,C=US"
+keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 cp ~/.android/debug.keystore app/debug.keystore
 git config user.name "github-actions[bot]"
 git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -45,7 +39,7 @@ git add app/debug.keystore
 git commit -m "Save persistent signing keystore [skip ci]" || true
 git push || true
 fi
-​- name: Apply v1.2 Portrait Widgets (2x2 & 2x3), Rollover Fix, Inline Layout & Native File Backup
+​- name: Apply v1.2 Updates
 run: |
 if [ -f "DailyTasks-Android/build.gradle" ]; then
 cd DailyTasks-Android
