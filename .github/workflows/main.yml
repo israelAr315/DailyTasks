@@ -35,8 +35,8 @@ jobs:
           if [ -f "app/debug.keystore" ]; then
             cp app/debug.keystore ~/.android/debug.keystore
           else
-            keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-            cp ~/.android/debug.keystore app/debug.keystore
+            keytool -genkeypair -v -keystore app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            cp app/debug.keystore ~/.android/debug.keystore
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add app/debug.keystore
@@ -51,324 +51,46 @@ jobs:
           fi
 
           NEW_VC=$((GITHUB_RUN_NUMBER + 10))
-          sed -i "s/versionCode [0-9]\+/versionCode ${NEW_VC}/g; s/versionName \"[^\"]*\"/versionName \"1.2\"/g" app/build.gradle || true
+          cat << EOF > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
 
-          cat << 'EOF' > app/src/main/res/values/strings.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="app_name">DailyTasks</string>
-              <string name="widget_name">DailyTasks (2×2)</string>
-              <string name="widget_name_2x3">DailyTasks (2×3)</string>
-              <string name="widget_description">תצוגה צפופה של משימות יומיות ורשימות כלליות</string>
-          </resources>
-          EOF
+          android {
+              namespace 'com.israelarbov.dailytasks'
+              compileSdk 34
 
-          cat << 'EOF' > app/src/main/res/xml/dailytasks_widget_info.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:description="@string/widget_description"
-              android:initialLayout="@layout/widget_dailytasks"
-              android:minWidth="110dp"
-              android:minHeight="110dp"
-              android:minResizeWidth="40dp"
-              android:minResizeHeight="40dp"
-              android:previewImage="@drawable/widget_preview"
-              android:resizeMode="horizontal|vertical"
-              android:targetCellWidth="2"
-              android:targetCellHeight="2"
-              android:updatePeriodMillis="1800000"
-              android:widgetCategory="home_screen" />
-          EOF
-
-          cat << 'EOF' > app/src/main/res/xml/dailytasks_widget_info_2x3.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-              android:description="@string/widget_description"
-              android:initialLayout="@layout/widget_dailytasks"
-              android:minWidth="110dp"
-              android:minHeight="180dp"
-              android:minResizeWidth="40dp"
-              android:minResizeHeight="40dp"
-              android:previewImage="@drawable/widget_preview"
-              android:resizeMode="horizontal|vertical"
-              android:targetCellWidth="2"
-              android:targetCellHeight="3"
-              android:updatePeriodMillis="1800000"
-              android:widgetCategory="home_screen" />
-          EOF
-
-          cat << 'EOF' > app/src/main/AndroidManifest.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-              <application
-                  android:allowBackup="true"
-                  android:icon="@mipmap/ic_launcher"
-                  android:label="@string/app_name"
-                  android:roundIcon="@mipmap/ic_launcher_round"
-                  android:supportsRtl="true"
-                  android:theme="@style/AppTheme">
-
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true"
-                      android:launchMode="singleTop"
-                      android:windowSoftInputMode="adjustResize">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-
-                  <receiver
-                      android:name=".DailyTasksWidgetProvider"
-                      android:exported="true"
-                      android:label="@string/widget_name">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                          <action android:name="android.intent.action.DATE_CHANGED" />
-                          <action android:name="android.intent.action.TIME_SET" />
-                          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/dailytasks_widget_info" />
-                  </receiver>
-
-                  <receiver
-                      android:name=".DailyTasksWidgetProvider2x3"
-                      android:exported="true"
-                      android:label="@string/widget_name_2x3">
-                      <intent-filter>
-                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                          <action android:name="android.intent.action.DATE_CHANGED" />
-                          <action android:name="android.intent.action.TIME_SET" />
-                          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
-                      </intent-filter>
-                      <meta-data
-                          android:name="android.appwidget.provider"
-                          android:resource="@xml/dailytasks_widget_info_2x3" />
-                  </receiver>
-
-                  <service
-                      android:name=".DailyTasksWidgetService"
-                      android:exported="false"
-                      android:permission="android.permission.BIND_REMOTEVIEWS" />
-
-              </application>
-
-          </manifest>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/layout/widget_dailytasks.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widget_root"
-              android:layout_width="match_parent"
-              android:layout_height="match_parent"
-              android:background="@drawable/widget_bg"
-              android:layoutDirection="rtl"
-              android:orientation="vertical"
-              android:padding="8dp">
-
-              <LinearLayout
-                  android:id="@+id/widget_header"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:gravity="center_vertical"
-                  android:orientation="horizontal"
-                  android:paddingBottom="5dp">
-
-                  <ImageView
-                      android:id="@+id/widget_logo"
-                      android:layout_width="20dp"
-                      android:layout_height="20dp"
-                      android:contentDescription="DailyTasks"
-                      android:src="@drawable/ic_dailytasks_logo" />
-
-                  <TextView
-                      android:id="@+id/widget_title"
-                      android:layout_width="0dp"
-                      android:layout_height="wrap_content"
-                      android:layout_marginStart="5dp"
-                      android:layout_weight="1"
-                      android:ellipsize="end"
-                      android:maxLines="1"
-                      android:text="DailyTasks"
-                      android:textColor="#F8FAFC"
-                      android:textSize="12sp"
-                      android:textStyle="bold" />
-
-                  <TextView
-                      android:id="@+id/widget_add_btn"
-                      android:layout_width="24dp"
-                      android:layout_height="24dp"
-                      android:background="@drawable/widget_add_btn_bg"
-                      android:gravity="center"
-                      android:text="+"
-                      android:textColor="#7BE0B5"
-                      android:textSize="15sp"
-                      android:textStyle="bold" />
-              </LinearLayout>
-
-              <ListView
-                  android:id="@+id/widget_list_view"
-                  android:layout_width="match_parent"
-                  android:layout_height="0dp"
-                  android:layout_weight="1"
-                  android:divider="@android:color/transparent"
-                  android:dividerHeight="3dp"
-                  android:scrollbars="none" />
-
-              <TextView
-                  android:id="@+id/widget_empty_view"
-                  android:layout_width="match_parent"
-                  android:layout_height="0dp"
-                  android:layout_weight="1"
-                  android:gravity="center"
-                  android:text="הכול נקי — לחץ להוספה"
-                  android:textColor="#94A3B8"
-                  android:textSize="11.5sp"
-                  android:visibility="gone" />
-
-          </LinearLayout>
-          EOF
-
-          cat << 'EOF' > app/src/main/res/layout/widget_task_item.xml
-          <?xml version="1.0" encoding="utf-8"?>
-          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:id="@+id/widget_item_root"
-              android:layout_width="match_parent"
-              android:layout_height="wrap_content"
-              android:background="@drawable/widget_row_bg"
-              android:layoutDirection="rtl"
-              android:orientation="vertical"
-              android:paddingStart="7dp"
-              android:paddingTop="4dp"
-              android:paddingEnd="7dp"
-              android:paddingBottom="4dp">
-
-              <TextView
-                  android:id="@+id/widget_item_text"
-                  android:layout_width="match_parent"
-                  android:layout_height="wrap_content"
-                  android:gravity="start"
-                  android:lineSpacingExtra="1dp"
-                  android:textColor="#E2E8F0"
-                  android:textDirection="rtl"
-                  android:textSize="11.5sp" />
-
-          </LinearLayout>
-          EOF
-
-          cat << 'EOF' > app/src/main/java/com/israelarbov/dailytasks/StorageHelper.java
-          package com.israelarbov.dailytasks;
-
-          import android.content.Context;
-          import android.content.SharedPreferences;
-          import org.json.JSONArray;
-          import org.json.JSONObject;
-          import java.text.SimpleDateFormat;
-          import java.util.Calendar;
-          import java.util.Date;
-          import java.util.Locale;
-
-          public class StorageHelper {
-              public static final String PREFS_NAME = "DailyTasksPrefs";
-              public static final String KEY_STATE_JSON = "state_json";
-
-              public static String getTodayDateKey() {
-                  return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+              defaultConfig {
+                  applicationId "com.israelarbov.dailytasks"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode ${NEW_VC}
+                  versionName "1.2"
               }
 
-              public static int getTodayDayIndex() {
-                  return Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1;
-              }
-
-              public static void saveStateJson(Context context, String json) {
-                  SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                  prefs.edit().putString(KEY_STATE_JSON, json).apply();
-              }
-
-              public static String loadAndRolloverStateJson(Context context) {
-                  SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-                  String raw = prefs.getString(KEY_STATE_JSON, "");
-                  String todayKey = getTodayDateKey();
-                  int todayIdx = getTodayDayIndex();
-
-                  if (raw == null || raw.trim().isEmpty()) {
-                      return createEmptyStateJson(todayKey);
-                  }
-
-                  try {
-                      JSONObject root = new JSONObject(raw);
-                      String lastDate = root.optString("lastDate", todayKey);
-                      JSONObject daysObj = root.optJSONObject("days");
-                      if (daysObj == null) {
-                          daysObj = new JSONObject();
-                          root.put("days", daysObj);
-                      }
-                      if (root.optJSONArray("categories") == null) {
-                          root.put("categories", new JSONArray());
-                      }
-
-                      if (!todayKey.equals(lastDate)) {
-                          SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                          Date prevDate = sdf.parse(lastDate);
-                          Date nowDate = sdf.parse(todayKey);
-                          long elapsed = 7;
-                          int startDow = (todayIdx + 6) % 7;
-
-                          if (prevDate != null && nowDate != null) {
-                              elapsed = Math.round((nowDate.getTime() - prevDate.getTime()) / 86400000.0);
-                              Calendar prevCal = Calendar.getInstance();
-                              prevCal.setTime(prevDate);
-                              startDow = prevCal.get(Calendar.DAY_OF_WEEK) - 1;
-                          }
-
-                          if (elapsed > 0) {
-                              int steps = (int) Math.min(elapsed, 7);
-                              JSONArray carried = new JSONArray();
-                              for (int i = 0; i < steps; i++) {
-                                  int d = (startDow + i) % 7;
-                                  if (d == todayIdx && elapsed < 7) continue;
-                                  String dKey = String.valueOf(d);
-                                  JSONArray arr = daysObj.optJSONArray(dKey);
-                                  if (arr != null && arr.length() > 0) {
-                                      for (int j = 0; j < arr.length(); j++) {
-                                          JSONObject task = arr.getJSONObject(j);
-                                          task.put("carriedOver", true);
-                                          carried.put(task);
-                                      }
-                                  }
-                                  daysObj.remove(dKey);
-                              }
-
-                              if (carried.length() > 0) {
-                                  JSONArray existingToday = daysObj.optJSONArray(String.valueOf(todayIdx));
-                                  if (existingToday != null) {
-                                      for (int j = 0; j < existingToday.length(); j++) {
-                                          carried.put(existingToday.getJSONObject(j));
-                                      }
-                                  }
-                                  daysObj.put(String.valueOf(todayIdx), carried);
-                              }
-                          }
-
-                          root.put("lastDate", todayKey);
-                          String updated = root.toString();
-                          saveStateJson(context, updated);
-                          return updated;
-                      }
-                      return root.toString();
-                  } catch (Exception e) {
-                      return createEmptyStateJson(todayKey);
+              signingConfigs {
+                  debug {
+                      storeFile file('debug.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
                   }
               }
 
-              private static String createEmptyStateJson(String todayKey) {
-                  return "{\"lastDate\":\"" + todayKey + "\",\"days\":{},\"categories\":[]}";
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.debug
+                      debuggable true
+                  }
               }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
           }
           EOF
 
