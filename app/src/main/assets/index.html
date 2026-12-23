@@ -32,11 +32,11 @@
     html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
       background-color: var(--bg);
       color: var(--text-main);
-      min-height: 100vh;
-      overscroll-behavior-y: contain;
-      overflow-x: hidden;
+      overflow: hidden;
     }
 
     body {
@@ -44,26 +44,51 @@
       flex-direction: column;
     }
 
-    /* מעטפת ראשית קומפקטית */
+    /* מעטפת ראשית קבועה לגובה המסך עם אזור גלילה פנימי */
     .app-shell {
       width: 100%;
       max-width: 480px;
+      height: 100%;
       margin: 0 auto;
-      flex: 1;
       display: flex;
       flex-direction: column;
-      padding: 8px 10px calc(140px + env(safe-area-inset-bottom, 24px));
+      overflow: hidden;
+      padding: 0 10px;
     }
 
-    /* כותרת עליונה צפופה */
+    /* כותרת עליונה קבועה למעלה */
     .header {
-      position: sticky;
-      top: 0;
+      flex-shrink: 0;
       z-index: 20;
-      background: rgba(20, 23, 31, 0.94);
-      backdrop-filter: blur(10px);
-      padding: 4px 0 8px;
+      background: rgba(20, 23, 31, 0.96);
+      padding: 10px 0 8px;
       border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* אזור גלילה פנימי חלק שמכיל את כל המשימות והקרדיט */
+    .scroll-content {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(100px + env(safe-area-inset-bottom, 24px));
+    }
+
+    .scroll-content::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .scroll-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scroll-content::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
     }
 
     .header-top {
@@ -200,7 +225,7 @@
     /* אזור ראשי צפוף */
     .main-area {
       margin-top: 10px;
-      flex: 1;
+      flex: 1 0 auto;
     }
 
     .cards-stack {
@@ -507,18 +532,19 @@
       line-height: 1.5;
     }
 
-    /* פוטר */
+    /* פוטר - תמיד גלוי בסוף הגלילה */
     .footer {
+      flex-shrink: 0;
       margin-top: 24px;
-      padding: 10px 0 4px;
+      padding: 12px 0 8px;
       text-align: center;
-      border-top: 1px solid rgba(148, 163, 184, 0.08);
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
     }
 
     .footer p {
       margin: 0;
       font-size: 10.5px;
-      color: rgba(143, 153, 170, 0.65);
+      color: rgba(143, 153, 170, 0.72);
     }
 
     .footer .ver-row {
@@ -531,28 +557,13 @@
 
     .footer .ver {
       font-size: 9.5px;
-      color: rgba(143, 153, 170, 0.45);
-    }
-
-    .backup-link-btn {
-      background: transparent;
-      border: 1px solid var(--border-soft);
-      color: var(--text-muted);
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-
-    .backup-link-btn:active {
-      background: var(--surface-hover);
-      color: var(--text-main);
+      color: rgba(143, 153, 170, 0.52);
     }
 
     /* כפתור תיקייה צף */
     .fab-btn {
       position: fixed;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
       left: 16px;
       z-index: 30;
       width: 44px;
@@ -882,6 +893,7 @@
     }
 
     .widget-sim-head {
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -914,6 +926,7 @@
 
     .widget-sim-list {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -929,12 +942,22 @@
       color: #e2e8f0;
       word-break: break-word;
     }
+
+    .widget-sim-credit {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: 8.5px;
+      color: rgba(143, 153, 170, 0.55);
+      padding-top: 4px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
 
   <div class="app-shell">
-    <!-- כותרת עליונה -->
+    <!-- כותרת עליונה קבועה -->
     <header class="header">
       <div class="header-top">
         <div class="brand">
@@ -988,30 +1011,32 @@
       <div id="daySelectorBar" class="day-selector-bar"></div>
     </header>
 
-    <!-- תוכן ראשי -->
-    <main class="main-area">
-      <div id="daysContainer" class="cards-stack"></div>
-      <hr id="categoriesDivider" class="section-divider hidden" />
-      <div id="categoriesContainer" class="cards-stack"></div>
+    <!-- אזור גלילה פנימי: משימות + פוטר קרדיט וגרסה -->
+    <div class="scroll-content">
+      <main class="main-area">
+        <div id="daysContainer" class="cards-stack"></div>
+        <hr id="categoriesDivider" class="section-divider hidden" />
+        <div id="categoriesContainer" class="cards-stack"></div>
 
-      <div id="emptyState" class="empty-state hidden">
-        <div class="empty-icon">
-          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-          </svg>
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            </svg>
+          </div>
+          <p class="empty-title">הכול נקי כרגע</p>
+          <p class="empty-sub">בחר יום מלמעלה להוספת משימות בפסיקים,<br />או לחץ על התיקייה למטה לרשימה כללית.</p>
         </div>
-        <p class="empty-title">הכול נקי כרגע</p>
-        <p class="empty-sub">בחר יום מלמעלה להוספת משימות בפסיקים,<br />או לחץ על התיקייה למטה לרשימה כללית.</p>
-      </div>
-    </main>
+      </main>
 
-    <!-- פוטר -->
-    <footer class="footer">
-      <p>Designed &amp; developed by Israel Arbov</p>
-      <div class="ver-row">
-        <span class="ver">v1.2</span>
-      </div>
-    </footer>
+      <!-- פוטר -->
+      <footer class="footer">
+        <p>Designed &amp; developed by Israel Arbov</p>
+        <div class="ver-row">
+          <span class="ver">v1.2</span>
+        </div>
+      </footer>
+    </div>
   </div>
 
   <!-- אייקון צף להוספת קבוצות מיוחדות -->
@@ -1146,7 +1171,7 @@
           <div class="widget-sim-plus">+</div>
         </div>
         <div id="widgetSimList" class="widget-sim-list"></div>
-        <div style="text-align:center;font-size:8.5px;color:rgba(143,153,170,0.55);padding-top:4px;border-top:1px solid rgba(148,163,184,0.1);margin-top:4px;">Designed &amp; developed by Israel Arbov • v1.2</div>
+        <div class="widget-sim-credit">Designed &amp; developed by Israel Arbov • v1.2</div>
       </div>
     </div>
   </div>
