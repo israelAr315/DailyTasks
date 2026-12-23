@@ -112,6 +112,26 @@
       gap: 6px;
     }
 
+    .header-backup-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .header-backup-btn:active {
+      background: var(--surface-hover);
+      color: var(--mint-text);
+      transform: scale(0.94);
+    }
+
     .today-pill {
       font-size: 11px;
       color: var(--text-muted);
@@ -953,6 +973,13 @@
 
         <div class="header-left">
           <button id="openWidgetPreviewBtn" type="button" class="preview-widget-btn hidden">תצוגת ווידג'ט</button>
+          <button id="headerBackupBtn" type="button" class="header-backup-btn" title="גיבוי ושחזור" aria-label="גיבוי ושחזור">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+              <path d="M6.5 15.5A4.5 4.5 0 0 1 7.2 6.6a6 6 0 0 1 11.4 1.6A4 4 0 0 1 18 15.5" />
+              <path d="M9.5 13v7m0 0-2.2-2.2M9.5 20l2.2-2.2" />
+              <path d="M14.5 20v-7m0 0-2.2 2.2M14.5 13l2.2 2.2" />
+            </svg>
+          </button>
           <span id="todayLabel" class="today-pill">היום: ראשון</span>
         </div>
       </div>
@@ -983,7 +1010,6 @@
       <p>Designed &amp; developed by Israel Arbov</p>
       <div class="ver-row">
         <span class="ver">v1.2</span>
-        <button id="backupBtn" type="button" class="backup-link-btn">גיבוי / שחזור</button>
       </div>
     </footer>
   </div>
@@ -1120,6 +1146,7 @@
           <div class="widget-sim-plus">+</div>
         </div>
         <div id="widgetSimList" class="widget-sim-list"></div>
+        <div style="text-align:center;font-size:8.5px;color:rgba(143,153,170,0.55);padding-top:4px;border-top:1px solid rgba(148,163,184,0.1);margin-top:4px;">Designed &amp; developed by Israel Arbov • v1.2</div>
       </div>
     </div>
   </div>
@@ -2165,10 +2192,13 @@
       const backupModal = document.getElementById('backupModal');
       const backupFileInput = document.getElementById('backupFileInput');
 
-      document.getElementById('backupBtn').addEventListener('click', () => {
-        setBackupStatus('', false);
-        backupModal.classList.remove('hidden');
-      });
+      const headerBackupBtn = document.getElementById('headerBackupBtn');
+      if (headerBackupBtn) {
+        headerBackupBtn.addEventListener('click', () => {
+          setBackupStatus('', false);
+          backupModal.classList.remove('hidden');
+        });
+      }
 
       const closeBackup = () => backupModal.classList.add('hidden');
       document.getElementById('closeBackupModalBtn').addEventListener('click', closeBackup);
